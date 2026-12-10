@@ -59,7 +59,8 @@ OpenCode commands, reviewed commits and licences: [docs/external-sources.md](doc
 
 ### 2. Starting a project: `mishell-base`
 
-The Fabrique Numérique foundation: CI/CD, conventions, stack, REST API, deployment.
+The Fabrique Numérique foundation: front end with Vue and the French design system (VueDsfr), back
+end, REST API, CI/CD, deployment.
 
 <details open>
 <summary>Commands</summary>
@@ -132,7 +133,8 @@ Only one family, for example the DSO skills: [pick and choose](docs/installation
         <ul>
           <li><code>fabnum-conventions</code>: entry point</li>
           <li><code>fabnum-code-style</code>, <code>fabnum-project-structure</code>, <code>fabnum-project-docs</code></li>
-          <li><code>fabnum-stack</code>, <code>fabnum-server</code>, <code>fabnum-client</code>, <code>fabnum-rest-api</code></li>
+          <li><code>fabnum-client</code>: front end with Vue 3 / Nuxt 3 and the French design system (<strong>VueDsfr</strong>)</li>
+          <li><code>fabnum-stack</code>, <code>fabnum-server</code>, <code>fabnum-rest-api</code></li>
           <li><code>fabnum-cicd</code>, <code>fabnum-deployment</code>, <code>fabnum-poc-to-prod</code></li>
         </ul>
       </td>
