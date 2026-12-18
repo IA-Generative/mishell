@@ -1,9 +1,9 @@
 # mishell
 
 Skill bundles from the IA-Generative team for coding agents, for both
-[Claude Code](https://claude.com/claude-code) and [OpenCode](https://opencode.ai). This repository
-contains **no skill**: it chooses which ones to install, each **pinned to a commit**, from the
-repositories listed in [What is in each bundle](#what-is-in-each-bundle).
+[Claude Code](https://claude.com/claude-code) and [OpenCode](https://opencode.ai). The skills live
+[in this repository](#what-is-in-each-bundle), along with the Cloud Pi Native agents and command; only
+the ANSSI guides and RGAA come from an external repository, pinned to a commit.
 
 The repository is **public**: no GitHub login is required.
 
@@ -13,7 +13,9 @@ To install a bundle:
 
 - [Claude Code](https://claude.com/claude-code) or [OpenCode](https://opencode.ai) ≥ 1.18 (tested
   with 1.18.35);
-- `git`, and access to github.com.
+- `git`, and access to github.com;
+- for DSO with Claude Code: Node.js ≥ 20.11. Without it the permission hook does not run and the
+  `cpin-*` agents have **no guardrail**.
 
 To change a bundle ([CONTRIBUTING.md](CONTRIBUTING.md)):
 
@@ -94,7 +96,7 @@ ANSSI guides, RGAA.
 
 The app deployed in this demo: [IA-Generative/translate-rt](https://github.com/IA-Generative/translate-rt).
 
-The steps follow the [DSO runbook for deploying on Cloud Pi Native](https://github.com/dnum-mi/starter-kit-opencode/blob/main/docs/runbook-deploiement-cpin.md) (in French).
+The steps follow the [DSO runbook for deploying on Cloud Pi Native](docs/runbook-deploiement-cpin.md) (in French).
 
 <details>
 <summary>Commands</summary>
@@ -107,112 +109,45 @@ claude plugin install mishell-more@mishell --scope local
 ```
 
 ```json
-// OpenCode: opencode.json (audit, DAT, MirAI; DSO, ANSSI, RGAA: see docs/installation.md)
-// <sha>: the mishell-agent-skills commit in .claude-plugin/marketplace.json
-{ "plugin": [["agent-skills@git+https://github.com/IA-Generative/agent-skills.git#<sha>",
-              { "groups": ["audit", "dat", "mirai"] }]] }
+// OpenCode: opencode.json (ANSSI guides and RGAA: see docs/installation.md)
+{ "plugin": [["mishell@git+https://github.com/IA-Generative/mishell.git",
+              { "groups": ["base", "more"] }]] }
 ```
 
-Only one family, for example the DSO skills: [pick and choose](docs/installation.md#pick-and-choose).
+`mishell-more` includes DSO: its instructions load in every session, with `/deployer-cpin` and its
+agents. Only one family, for example the DSO skills: [pick and choose](docs/installation.md#pick-and-choose).
 
 </details>
 
 ## What is in each bundle
 
-<table>
-  <thead>
-    <tr><th>Bundle</th><th>Repository</th><th>Skills</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td rowspan="2"><code>mishell-base</code></td>
-      <td><a href="https://github.com/dnum-mi/fabnum-cicd"><code>dnum-mi/fabnum-cicd</code></a></td>
-      <td>
-        <ul>
-          <li><code>fabnum-cicd-pipeline</code>: <code>ci.yml</code> and <code>cd.yml</code></li>
-          <li><code>fabnum-cicd-release</code>: release-please, Conventional Commits</li>
-          <li><code>fabnum-cicd-git-hooks</code>: local git hooks</li>
-          <li><code>fabnum-cicd-helm</code>: Helm charts</li>
-          <li><code>fabnum-cicd-auth</code>: GitHub credentials</li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td><a href="https://github.com/dnum-mi/transversal-doc"><code>dnum-mi/transversal-doc</code></a></td>
-      <td>
-        <ul>
-          <li><code>fabnum-conventions</code>: entry point</li>
-          <li><code>fabnum-code-style</code>, <code>fabnum-project-structure</code>, <code>fabnum-project-docs</code></li>
-          <li><code>fabnum-client</code>: front end with Vue 3 / Nuxt 3 and the French design system (<strong>VueDsfr</strong>)</li>
-          <li><code>fabnum-stack</code>, <code>fabnum-server</code>, <code>fabnum-rest-api</code></li>
-          <li><code>fabnum-cicd</code>, <code>fabnum-deployment</code>, <code>fabnum-poc-to-prod</code></li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td rowspan="3"><code>mishell-more</code></td>
-      <td><a href="https://github.com/IA-Generative/agent-skills"><code>IA-Generative/agent-skills</code></a><br>(groups <code>audit</code>, <code>dat</code>, <code>mirai</code>)</td>
-      <td>
-        <ul>
-          <li>Audit: <code>audit-repo-ouverture</code>, <code>audit-pentest-prep</code>, <code>audit-redteam</code>, <code>audit-rag</code>, <code>audit-tool-owui</code></li>
-          <li>DAT: <code>dat-generation</code>, <code>dat-word</code></li>
-          <li>MirAI: <code>mirai-check-service-names</code>, <code>mirai-smoke-test</code></li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td><a href="https://github.com/dnum-mi/starter-kit-opencode"><code>dnum-mi/starter-kit-opencode</code></a><br>(group <code>dso</code>)</td>
-      <td>
-        <ul>
-          <li><code>cicd-fabnum</code>: fabnum CI/CD</li>
-          <li><code>helm-chart-cpin</code>: Helm chart for Cloud Pi Native</li>
-          <li><code>deploiement-cpin</code>: deployment on Cloud Pi Native</li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td><a href="https://github.com/etalab-ia/skills"><code>etalab-ia/skills</code></a></td>
-      <td>
-        <ul>
-          <li><code>anssi-guides</code>: ANSSI guides</li>
-          <li><code>rgaa</code>: RGAA accessibility reference</li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
+| Bundle | Folder | Content | Taken from |
+|---|---|---|---|
+| `mishell-base` | [`skills/cicd`](skills/cicd) | 5 `fabnum-cicd-*` skills: pipelines, releases, git hooks, Helm, credentials | `dnum-mi/fabnum-cicd` |
+| `mishell-base` | [`skills/fabnum`](skills/fabnum) | 11 `fabnum-*` skills: conventions, code style, stack, front end with the French design system (**VueDsfr**), server, REST API, deployment | `dnum-mi/transversal-doc` (a copy, still written there) |
+| `mishell-more` | [`skills/audit`](skills/audit) | `audit-repo-ouverture`, `audit-pentest-prep`, `audit-redteam`, `audit-rag`, `audit-tool-owui` | `IA-Generative/agent-skills` |
+| `mishell-more` | [`skills/dat`](skills/dat), [`skills/mirai`](skills/mirai) | `dat-generation`, `dat-word`, `mirai-check-service-names`, `mirai-smoke-test` | `IA-Generative/agent-skills` |
+| `mishell-more` | [`skills/dso`](skills/dso), [`dso`](dso) | `cicd-fabnum`, `helm-chart-cpin`, `deploiement-cpin`; `/deployer-cpin` and its `cpin-*` agents | `dnum-mi/starter-kit-opencode` |
+| `mishell-more` | external | [`anssi-guides`, `rgaa`](https://github.com/etalab-ia/skills) | stays in `etalab-ia/skills` |
+
+Commits taken: [`sources.json`](sources.json). None of the first four repositories has a detected
+licence.
 
 ## To do
 
-State on 2026-11-05. Each item is a PR or an issue to open, here or upstream.
+State on 2026-12-18.
 
-- [ ] **Pin only commits that are on `main`.** Two pins point to a commit of an unmerged PR branch,
-  which disappears if the branch is deleted or rebased:
-  [`fabnum-cicd#136`](https://github.com/dnum-mi/fabnum-cicd/pull/136) (`feat/skills-catalog`, no
-  longer even a descendant of `main`) and
-  [`transversal-doc#32`](https://github.com/dnum-mi/transversal-doc/pull/32) (`feat/agent-skills#31`).
-  Merge them, then move the `sha` of `fabnum-cicd-skills` and `fabnum-transversal-skills` to the
-  merge commit on `main`.
-- [ ] **Move the `agent-skills` pin to the latest `main`.** It is 2 commits behind, among them the
-  rename of its Claude Code plugin and marketplace (`eric-skills`). Check what the rename changes
-  for `mishell-agent-skills` and for [the duplicate-skills warning](docs/installation.md#avoid-duplicates).
-- [ ] **Merge the skill repositories the bundles depend on.** Five repositories across three
-  organisations feed two bundles. `fabnum-cicd` and `transversal-doc` (both `dnum-mi`) are the
-  obvious first merge; `starter-kit-opencode` also overlaps with them (`cicd-fabnum` against
-  `fabnum-cicd-*`). The target: one source per bundle, one `sha` to move.
-- [ ] **Drop the unpinned exceptions.** `dso@starter-kit` (Claude Code) and the OpenCode kits
-  without `#<sha>` follow `main`; once `starter-kit-opencode` is merged or pinnable, the exception
-  and its "cannot be combined" warnings can go.
-- [ ] **Settle on one path for `audit`, `dat` and `mirai`.** `mishell-agent-skills` (pinned) and
-  `agent-skills@eric-skills` (follows `main`) expose the same skills and cannot be combined; for
-  example, have `agent-skills` publish a pinned subset that `mishell-more` points to.
+- [ ] **Tighten the `cpin-*` agent permissions.** Allowed commands let an agent read secret files and,
+  by writing a script that another agent runs, execute code without asking:
+  [`starter-kit-opencode#57`](https://github.com/dnum-mi/starter-kit-opencode/issues/57).
+- [ ] **Settle the licences** of the copied sources ([`sources.json`](sources.json)) with their authors.
+- [ ] **Merge the overlapping CI/CD skills**: `cicd-fabnum`, `fabnum-cicd-*` and `fabnum-cicd`.
+- [ ] **Decide on `skills/fabnum`**: host it here, or keep copying it from `transversal-doc`.
+- [ ] **Run the drift check regularly** (`MISHELL_DRIFT=1`, [docs/testing.md](docs/testing.md)).
 - [ ] **OpenCode parity for `etalab-ia/skills`.** ANSSI guides and RGAA have no OpenCode plugin yet
-  (see [docs/installation.md](docs/installation.md#sources-without-an-opencode-plugin)).
-- [ ] **Know when a pin is stale.** Nothing tells us that an upstream moved. A periodic check that
-  compares each `sha` with the head of its `main` would turn the manual update into a reminder.
-- [ ] **Replay the model tests after each repin.** `MISHELL_LLM=1` (see
-  [docs/testing.md](docs/testing.md)) costs model calls and never runs by itself; run it before
-  merging a PR that moves a `sha`, and widen `tests/eval_queries.json` as skills are added.
+  (see [docs/installation.md](docs/installation.md#external-sources)).
+- [ ] **Replay the model tests** (`MISHELL_LLM=1`) after a change of skills, and widen
+  `tests/eval_queries.json`.
 - [ ] **Review the third-party sources again.** [docs/external-sources.md](docs/external-sources.md)
   was reviewed on 2026-10-30; the Karpathy repository still has no licence.
 

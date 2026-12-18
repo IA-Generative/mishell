@@ -1,48 +1,36 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "mishell",
-  "description": "IA-Generative skill bundles: Fabrique Numérique foundation, security, accreditation",
+  "description": "IA-Generative skill bundles: Fabrique Numérique foundation, security, accreditation, Cloud Pi Native",
   "owner": {
     "name": "IA-Generative",
     "url": "https://github.com/IA-Generative/mishell"
   },
   "plugins": [
     {
-      "name": "mishell-agent-skills",
-      "description": "IA-Generative/agent-skills for a growing project: audit, DAT accreditation, MirAI (without the dev and repo groups)",
-      "source": {
-        "source": "github",
-        "repo": "IA-Generative/agent-skills",
-        "sha": "7abc420bccb2a410f69ae3c43aa17151b8af6a93"
-      },
-      "skills": [
-        "./skills/audit",
-        "./skills/dat",
-        "./skills/mirai"
-      ]
-    },
-    {
       "name": "fabnum-cicd-skills",
       "description": "Fabrique Numérique CI/CD skills (dnum-mi/fabnum-cicd)",
-      "source": {
-        "source": "github",
-        "repo": "dnum-mi/fabnum-cicd",
-        "sha": "a8a75a378a3e6ef70a51081bc6d4c07da229ac69"
-      },
+      "source": "./",
       "skills": [
-        "./skills"
+        "./skills/cicd"
       ]
     },
     {
       "name": "fabnum-transversal-skills",
-      "description": "Fabrique Numérique cross-cutting skills: conventions, stack, REST API, deployment (dnum-mi/transversal-doc)",
-      "source": {
-        "source": "github",
-        "repo": "dnum-mi/transversal-doc",
-        "sha": "4c2e2a75b20970fee64471f634e9dc7c9cb5e64d"
-      },
+      "description": "Fabrique Numérique cross-cutting skills: conventions, stack, REST API, deployment",
+      "source": "./",
       "skills": [
-        "./.agents/skills"
+        "./skills/fabnum"
+      ]
+    },
+    {
+      "name": "mishell-agent-skills",
+      "description": "Audit, DAT accreditation and MirAI skills",
+      "source": "./",
+      "skills": [
+        "./skills/audit",
+        "./skills/dat",
+        "./skills/mirai"
       ]
     },
     {
@@ -66,16 +54,46 @@
       }
     },
     {
-      "name": "starter-dso-skills",
-      "description": "DSO / Cloud Pi Native skills of the starter kit (dnum-mi/starter-kit-opencode)",
-      "source": {
-        "source": "github",
-        "repo": "dnum-mi/starter-kit-opencode",
-        "sha": "d10ffaa9b78ded708ad9e5b3fd40bccc35afc344"
-      },
+      "name": "mishell-dso",
+      "description": "DSO / Cloud Pi Native: CI/CD, Helm chart, deployment skills, /deployer-cpin and its agents",
+      "source": "./",
       "skills": [
-        "./.agents/skills/dso"
-      ]
+        "./skills/dso"
+      ],
+      "hooks": {
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "cat \"${CLAUDE_PLUGIN_ROOT}/dso/socle.md\""
+              },
+              {
+                "type": "command",
+                "command": "cat \"${CLAUDE_PLUGIN_ROOT}/dso/instructions.md\""
+              }
+            ]
+          }
+        ],
+        "PreToolUse": [
+          {
+            "matcher": "*",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "node \"${CLAUDE_PLUGIN_ROOT}/dso/claude/permissions.mjs\""
+              }
+            ]
+          }
+        ]
+      },
+      "agents": [
+        "./dso/claude/agents/cpin-build.md",
+        "./dso/claude/agents/cpin-orchestrateur.md",
+        "./dso/claude/agents/cpin-plan.md",
+        "./dso/claude/agents/cpin-review.md"
+      ],
+      "commands": "./dso/claude/commands"
     },
     {
       "name": "mishell-base",
@@ -90,12 +108,12 @@
     {
       "name": "mishell-more",
       "source": "./",
-      "description": "Extras: audit, DAT and MirAI, ANSSI guides, RGAA, DSO skills",
+      "description": "Extras: audit, DAT and MirAI, ANSSI guides, RGAA, DSO",
       "skills": [],
       "dependencies": [
         "etalab-anssi-guides",
         "etalab-rgaa",
-        "starter-dso-skills",
+        "mishell-dso",
         "mishell-agent-skills"
       ]
     }

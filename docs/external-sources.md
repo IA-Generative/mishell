@@ -27,3 +27,8 @@ npx skills@latest add mattpocock/skills -a opencode
 // superpowers: opencode.json (OpenCode 1.x; the key is "plugins" in 2.x)
 { "plugin": ["superpowers@git+https://github.com/obra/superpowers.git"] }
 ```
+
+## Sources copied into this repository
+
+The repositories listed in [`sources.json`](../sources.json) were copied here on 2026-12-18. None of
+them has a detected licence.
