@@ -114,15 +114,24 @@ def check_pod(doc, app_port, expected_image, app_container=None):
     for key in ("runAsUser", "runAsGroup", "fsGroup"):
         if key in spec.get("securityContext", {}):
             warnings.append(f"{name}: {key} figé au niveau du pod (SCC OpenShift)")
+
+    def is_app(container):
+        return app_container in (None, container["name"])
+
+    def expected_for(container):
+        """--expected-image vise le conteneur de l'application et tout conteneur qui exécute son image
+        (migration, worker), pas un Redis ou un sidecar."""
+        if not expected_image:
+            return None
+        image_name = image_repository(container.get("image", "")).split("/")[-1]
+        return expected_image if is_app(container) or image_name == expected_image.split("/")[-1] else None
+
     for container in spec.get("containers", []):
-        # --app-port et --expected-image décrivent l'application, pas un Redis ou un sidecar à côté.
-        is_app = app_container in (None, container["name"])
         found, warned = check_container(f"{name}/{container['name']}", container, doc["kind"] in LONG_LIVED,
-                                        app_port if is_app else None, expected_image if is_app else None)
+                                        app_port if is_app(container) else None, expected_for(container))
         errors, warnings = errors + found, warnings + warned
     for container in spec.get("initContainers", []):
-        found, warned = check_container(f"{name}/{container['name']}", container, False, None,
-                                        expected_image if app_container is None else None)
+        found, warned = check_container(f"{name}/{container['name']}", container, False, None, expected_for(container))
         errors, warnings = errors + found, warnings + warned
     errors += [f"{name}: volume hostPath interdit" for volume in spec.get("volumes", []) if "hostPath" in volume]
     return errors, warnings
@@ -187,14 +196,17 @@ def pod_limits(doc):
 
 
 def pod_count(doc):
-    """Pods simultanés d'un workload."""
+    """Pods simultanés d'un workload. Un champ rendu vide (`completions:`) vaut son absence."""
+    def value(spec, key, default):
+        return default if spec.get(key) is None else spec[key]
+
     if doc["kind"] in ("Deployment", "StatefulSet"):
-        return doc["spec"].get("replicas", 1)
+        return value(doc["spec"], "replicas", 1)
     if doc["kind"] not in ("Job", "CronJob"):
         return 1
     job = doc["spec"]["jobTemplate"]["spec"] if doc["kind"] == "CronJob" else doc["spec"]
-    parallelism = job.get("parallelism", 1)
-    return min(parallelism, job.get("completions", parallelism))
+    parallelism = value(job, "parallelism", 1)
+    return min(parallelism, value(job, "completions", parallelism))
 
 
 def rolling_count(value, replicas, round_up):

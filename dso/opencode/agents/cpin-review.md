@@ -30,7 +30,8 @@ de correctif détaillé : tu constates.
 
 1. Charge `helm-chart-cpin` pour trouver `scripts/check-cpin-rules.py`.
 2. Rends le chart avec les fichiers values de la FICHE, **dans l'ordre**, et passe le rendu à
-   `check-cpin-rules.py --quota-cpu … --quota-memory … --app-port … --require-ingress`. Un fichier values de
+   `check-cpin-rules.py --quota-cpu … --quota-memory … --app-port … --require-ingress`
+   (`--app-container <nom>` en plus si le rendu a d'autres conteneurs : Redis, sidecar). Un fichier values de
    la FICHE absent du dépôt est une erreur.
 3. Vérifie par lecture :
    - un job CI GitHub lance `check-cpin-rules` et bloque la merge (dans les `needs` de `all-jobs-passed`) ;

@@ -8,14 +8,11 @@ while read -r local_ref local_sha remote_ref remote_sha || [ -n "$local_ref" ]; 
   # Deleting a ref sends no commit.
   [[ "$local_sha" =~ $zero ]] && continue
 
-  if [[ "$remote_sha" =~ $zero ]]; then
-    # New ref: the commits no remote has yet. Published history (a new fork, a push by URL) is not re-checked.
-    range=("$local_sha" --not --remotes)
-  else
-    range=("$remote_sha..$local_sha")
-  fi
+  # Commits a remote already has (a merged or rebased main, a new fork) are not re-checked.
+  published=(--remotes)
+  [[ "$remote_sha" =~ $zero ]] || published+=("$remote_sha")
 
-  if ! commits=$(git rev-list "${range[@]}"); then
+  if ! commits=$(git rev-list "$local_sha" --not "${published[@]}"); then
     echo "Error: cannot list the commits pushed to $remote_ref (fetch first?)."
     exit 1
   fi

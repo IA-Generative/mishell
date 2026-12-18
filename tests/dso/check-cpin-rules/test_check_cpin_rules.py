@@ -68,7 +68,7 @@ def test_surge_over_quota_warns():
     assert "pendant le rolling update" in out
 
 
-def pod(kind_docs):
+def pod_template_spec(kind_docs):
     return kind_docs["Deployment"]["spec"]["template"]["spec"]
 
 
@@ -79,12 +79,25 @@ def sized(name, memory, **extra):
 
 
 def test_app_container_limits_port_and_image_to_the_application():
-    docs = mutate(lambda d: pod(d)["containers"].append(sized("cache", "32Mi")))
-    app = pod({doc["kind"]: doc for doc in BASE})["containers"][0]
-    code, out = run(docs, "--app-port", "3000", "--app-container", app["name"])
-    assert "erreur(s)" in out and "cache: containerPort" not in out
-    code, out = run(docs, "--app-port", "3000")
-    assert code == 1 and "cache: containerPort" in out
+    docs = mutate(lambda d: pod_template_spec(d)["containers"].append(sized("cache", "32Mi")))
+    app = pod_template_spec({doc["kind"]: doc for doc in BASE})["containers"][0]
+    expected = app["image"].rsplit(":", 1)[0]
+    args = ("--app-port", "3000", "--expected-image", expected)
+    code, out = run(docs, *args, "--app-container", app["name"])
+    assert "erreur(s)" in out and "cache: containerPort" not in out and "cache: chemin d'image" not in out
+    code, out = run(docs, *args)
+    assert code == 1 and "cache: containerPort" in out and "cache: chemin d'image" in out
+
+
+def test_app_image_is_checked_wherever_it_runs():
+    app = pod_template_spec({doc["kind"]: doc for doc in BASE})["containers"][0]
+    expected = app["image"].rsplit(":", 1)[0]
+    wrong = expected.replace("/mi-monprojet/", "/autre-projet/")
+    assert wrong != expected
+    migrate = sized("migrate", "32Mi") | {"image": f"{wrong}:1.0"}
+    docs = mutate(lambda d: pod_template_spec(d).update(initContainers=[migrate]))
+    code, out = run(docs, "--expected-image", expected, "--app-container", app["name"])
+    assert code == 1 and "migrate: chemin d'image" in out
 
 
 def test_app_container_that_does_not_exist_is_an_error():
@@ -93,7 +106,7 @@ def test_app_container_that_does_not_exist_is_an_error():
 
 
 def test_init_container_counts_in_the_quota():
-    docs = mutate(lambda d: pod(d).update(initContainers=[sized("migrate", "4Gi")]))
+    docs = mutate(lambda d: pod_template_spec(d).update(initContainers=[sized("migrate", "4Gi")]))
     code, out = run(docs, "--quota-memory", "2Gi")
     assert code == 1 and "limits.memory 4096Mi > quota" in out
 
@@ -109,3 +122,15 @@ def test_job_parallelism_counts_in_the_quota():
 def test_require_ingress_without_a_deployment():
     code, out = run([], "--require-ingress")
     assert code == 1 and "aucun Ingress/Route" in out
+
+
+def test_empty_job_and_replica_fields_count_as_absent():
+    job = {"apiVersion": "batch/v1", "kind": "Job", "metadata": {"name": "batch"},
+           "spec": {"completions": None, "parallelism": None,
+                    "template": {"metadata": {"labels": {"app": "a", "env": "dev", "tier": "back"}},
+                                 "spec": {"containers": [sized("batch", "128Mi")]}}}}
+    code, out = run([job], "--quota-memory", "256Mi")
+    assert code == 0, out
+    docs = mutate(lambda d: d["Deployment"]["spec"].update(replicas=None))
+    code, out = run(docs, "--quota-memory", "8Gi")
+    assert "erreur(s)" in out, out

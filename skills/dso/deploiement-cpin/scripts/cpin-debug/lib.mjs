@@ -46,7 +46,7 @@ export async function checkService(name, url, path, token, { header = 'Authoriza
   }
   try {
     const response = await fetch(`${url}${path}`, {
-      redirect: 'manual', // a redirect would carry the token to another origin
+      redirect: 'manual', // une redirection emporterait le jeton vers une autre origine
       headers: { [header]: `${prefix}${token}` },
     })
     console.log(`${name} : GET ${path} → ${response.status}`)

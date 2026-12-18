@@ -60,7 +60,7 @@ async function request(method, path, { query = '', body, contentType = 'applicat
   if (!isAllowed(method, path)) fail(`route refusée par le garde-fou : ${method} ${path}`)
   const response = await fetch(`${VAULT_URL}/v1/${path}${query}`, {
     method,
-    redirect: 'manual', // a redirect would carry the token to another origin
+    redirect: 'manual', // une redirection emporterait le jeton vers une autre origine
     headers: { 'X-Vault-Token': TOKEN, ...(body ? { 'Content-Type': contentType } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   })

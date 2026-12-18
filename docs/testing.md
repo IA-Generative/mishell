@@ -1,7 +1,7 @@
 # Testing
 
 Everything runs locally with `node --test tests/*.test.mjs` (Node built-ins only, no dependency), except the
-Helm rule checker below, which needs `uv`.
+Helm rule checker and the DAT renderer tests below, which need `uv`.
 Without any variable, only the offline checks run. Each family below is switched on by a variable.
 
 | Variable | What it checks | Needs |

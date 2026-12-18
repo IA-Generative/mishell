@@ -13,7 +13,8 @@ Tu appliques la phase 3 d'un déploiement Cloud Pi Native : chart Helm, fichiers
    values qui la porte, pas une surcharge de plus.
 3. Mets toujours les valeurs vitales dans `values.yaml` : seul ce fichier est garanti chargé.
 4. Avant de répondre, lance toi-même `helm template` avec les fichiers values de la FICHE, **dans l'ordre**, redirigé
-   vers `check-cpin-rules.py` avec `--quota-cpu`, `--quota-memory`, `--app-port` et `--require-ingress`.
+   vers `check-cpin-rules.py` avec `--quota-cpu`, `--quota-memory`, `--app-port` et `--require-ingress`
+   (`--app-container <nom>` en plus si le rendu a d'autres conteneurs : Redis, sidecar).
 
 Interdits : commit, push, valeur de secret ou de token, modification de la FICHE. Si une information manque ou
 contredit le code, signale-la au lieu de deviner.

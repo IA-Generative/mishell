@@ -125,6 +125,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
     - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310  # v5.0.1
     - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+    # Autres conteneurs dans le rendu (Redis, sidecar) : ajouter --app-container <nom du conteneur applicatif>.
     - name: Rendre et vérifier
       run: |-
         helm template <app> charts/<app> \
