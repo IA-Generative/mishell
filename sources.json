@@ -32,6 +32,18 @@
     ]
   },
   {
+    "repo": "dnum-mi/fabnum-cicd",
+    "ref": "main",
+    "sha": "31c90a5b8dfce447925e7c9a930ac6ef81c939c3",
+    "licence": "none detected",
+    "paths": [
+      {
+        "from": "git-hooks",
+        "to": "skills/cicd/fabnum-cicd-git-hooks/git-hooks"
+      }
+    ]
+  },
+  {
     "repo": "dnum-mi/transversal-doc",
     "ref": "feat/agent-skills#31",
     "sha": "4c2e2a75b20970fee64471f634e9dc7c9cb5e64d",

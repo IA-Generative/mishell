@@ -74,7 +74,8 @@ claude plugin install mishell-dso@mishell --scope local
 
 ## Cloud Pi Native (DSO)
 
-- Deploy with `/deployer-cpin`. In Claude Code the orchestrator can also be started directly:
+- Deploy with `/deployer-cpin`. In Claude Code, if the short name is not found (it is not in `claude -p`),
+  use `/mishell-dso:deployer-cpin`. The orchestrator can also be started directly:
   `claude --agent mishell-dso:cpin-orchestrateur`.
 - [Runbook](runbook-deploiement-cpin.md) and [knowledge base](okf/index.md) (in French).
 - The console and debug scripts ship with the `deploiement-cpin` skill. Check the machine with its
@@ -102,8 +103,20 @@ A new version reaches you after a change is merged in this repository.
 
 ### Claude Code
 
-`claude plugin update` on a bundle leaves its dependencies, which hold the skills, at their old
-version. Reinstall the bundle instead:
+**First**, if a plugin of an earlier catalogue is still installed, uninstall it: it no longer exists,
+and `--prune` skips the dependencies as long as it is there.
+
+| Removed plugin | Replaced by |
+|---|---|
+| `starter-dso-skills` | `mishell-dso` (installed by `mishell-more`) |
+| `mishell-audit`, `mishell-dat`, `mishell-skills` | `mishell-agent-skills` |
+
+```bash
+claude plugin uninstall starter-dso-skills@mishell --scope local
+```
+
+**Then** reinstall the bundle: `claude plugin update` on a bundle leaves its dependencies, which hold
+the skills, at their old version.
 
 ```bash
 claude plugin marketplace update mishell                            # fetch the new catalogue
@@ -114,18 +127,6 @@ claude plugin install mishell-base@mishell --scope local
 Same two last commands for `mishell-more`. A plugin installed on its own is updated with
 `claude plugin update mishell-dso@mishell --scope local`. Restart Claude Code to apply;
 `claude plugin list` shows the version (commit) of each plugin.
-
-Some plugins of earlier catalogues no longer exist. If one is still installed, uninstall it
-**first**: otherwise `--prune` skips the dependencies.
-
-| Removed plugin | Replaced by |
-|---|---|
-| `starter-dso-skills` | `mishell-dso` (installed by `mishell-more`) |
-| `mishell-audit`, `mishell-dat`, `mishell-skills` | `mishell-agent-skills` |
-
-```bash
-claude plugin uninstall starter-dso-skills@mishell --scope local
-```
 
 ### OpenCode
 

@@ -16,8 +16,7 @@ The links point to [`dnum-mi/fabnum-cicd`](https://github.com/dnum-mi/fabnum-cic
 - Install, per-project or global (`core.hooksPath`): [`docs/git-hooks/01-introduction.md`](https://github.com/dnum-mi/fabnum-cicd/blob/main/docs/git-hooks/01-introduction.md).
 - One page per hook: [`02-commit-msg.md`](https://github.com/dnum-mi/fabnum-cicd/blob/main/docs/git-hooks/02-commit-msg.md),
   [`03-pre-commit.md`](https://github.com/dnum-mi/fabnum-cicd/blob/main/docs/git-hooks/03-pre-commit.md), [`04-pre-push.md`](https://github.com/dnum-mi/fabnum-cicd/blob/main/docs/git-hooks/04-pre-push.md).
-- The hooks and example configurations: `git-hooks/` of this repository. In a plugin install, find it with
-  `find ~/.claude/plugins ~/.cache/opencode/packages -path '*git-hooks/commit-msg/conventional-commit'`.
+- The hooks and example configurations: [`git-hooks/`](git-hooks/), in this skill's folder.
 
 ## Rules
 

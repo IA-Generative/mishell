@@ -8,7 +8,7 @@ What the IA-Generative team installs on coding agents, and where each skill come
 A named set of skills that a user installs in one step.
 
 **Hosted skill**:
-A skill whose original is written and changed in mishell.
+A skill now written and changed in mishell.
 _Avoid_: imported skill, repatriated skill
 
 **Copied skill**:
