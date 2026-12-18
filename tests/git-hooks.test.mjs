@@ -40,6 +40,12 @@ describe('pre-push signed-commit', () => {
   test('a signed commit goes through', () => assert.equal(push([signed, base]), 0))
   test('an unsigned commit is refused on a normal push', () => assert.equal(push([unsigned, base]), 1))
   test('an unsigned commit is refused on a new branch', () => assert.equal(push([unsigned, ZERO]), 1))
+  test('a new branch leaves aside what another remote already has', () => {
+    const onTop = commit(true)
+    git('update-ref', 'refs/remotes/origin/main', unsigned)
+    assert.equal(push([onTop, ZERO]), 0)
+    git('update-ref', '-d', 'refs/remotes/origin/main')
+  })
   test('every pushed ref is checked', () => assert.equal(push([signed, base], [unsigned, base]), 1))
   test('deleting a branch goes through', () => assert.equal(push([ZERO, base]), 0))
   test('an unknown remote commit is refused', () => assert.equal(push([signed, 'f'.repeat(40)]), 1))
