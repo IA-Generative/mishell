@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { PUBLISHED_PLUGIN } from './lib/harness.mjs'
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const marketplace = JSON.parse(readFileSync(join(ROOT, '.claude-plugin/marketplace.json'), 'utf8'))
 const plugins = marketplace.plugins
@@ -76,7 +78,7 @@ describe('OpenCode plugin and opencode.jsonc', () => {
   })
 
   test('mishell-base is enabled by default', () => {
-    assert.ok(active.includes('["mishell@git+https://github.com/IA-Generative/mishell.git", { "groups": ["base"] }]'))
+    assert.ok(active.includes(`[${PUBLISHED_PLUGIN}]`))
   })
 })
 

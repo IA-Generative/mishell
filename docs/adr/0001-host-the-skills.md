@@ -14,4 +14,4 @@ bundles install. ANSSI guides and RGAA stay external and pinned: others maintain
   plugin. Review before merge is the control.
 - Hosted skills follow `main`; only external sources are still pinned by commit.
 - OpenCode installs one `mishell` plugin instead of a list of sources.
-- The copied repositories have no detected licence, and this repository is public.
+- The repositories the skills were taken from have no detected licence, and this repository is public.

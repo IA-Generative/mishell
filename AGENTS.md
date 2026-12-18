@@ -22,7 +22,7 @@ marketplace (`.claude-plugin/marketplace.json`), documentation and tests (`tests
    section and no link to `install.sh`. OpenCode does not read the marketplace: it loads the `mishell`
    plugin, whose `base` and `more` groups hold the same hosted skills as the bundles (a test checks it).
 7. **Documentation and comments are written in English.** Skills, and code and documents brought from
-   another repository, keep their original language. Skill names stay as published upstream.
+   another repository, keep their original language. Skill names stay as published in their original.
 8. **DSO agents and commands are written once**, in `dso/opencode/`; `dso/claude/{agents,commands}` and
    `permissions.json` are generated (`node dso/generate-claude.mjs`). Never an `agents/`, `commands/`
    or `hooks/` folder at the root: Claude Code would load it in every plugin. `dso/socle.md` and

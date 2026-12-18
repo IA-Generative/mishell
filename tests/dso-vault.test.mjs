@@ -1,4 +1,4 @@
-// node --test scripts/cpin-console/vault.test.mjs
+// node --test tests/dso-vault.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isAllowed, parseEnv } from '../skills/dso/deploiement-cpin/scripts/cpin-console/vault.mjs'

@@ -11,9 +11,9 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const GROUPS = ['cicd', 'fabnum', 'audit', 'dat', 'mirai', 'dso']
 // Same content as the Claude Code bundles of the same name (the external sources are not included).
 const BUNDLES = { base: ['cicd', 'fabnum'], more: ['audit', 'dat', 'mirai', 'dso'] }
+const GROUPS = Object.values(BUNDLES).flat()
 const DEFAULT_GROUPS = ['base']
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/
 

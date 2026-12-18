@@ -1,4 +1,4 @@
-// node --test scripts/cpin-console/instance.test.mjs
+// node --test tests/dso-instance.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { currentInstance, instanceEnvTemplate, instanceFileContent, parseEnv, urlsFromServices, withUrls } from '../skills/dso/deploiement-cpin/scripts/cpin-console/instance.mjs'

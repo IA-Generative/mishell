@@ -1,12 +1,13 @@
 # Testing
 
-Everything runs locally with `node --test tests/*.test.mjs` (Node built-ins only, no dependency).
+Everything runs locally with `node --test tests/*.test.mjs` (Node built-ins only, no dependency), except the
+Helm rule checker below, which needs `uv`.
 Without any variable, only the offline checks run. Each family below is switched on by a variable.
 
 | Variable | What it checks | Needs |
 |---|---|---|
 | *(none)* | structure, skill names, bundle parity between agents, `sources.json`, the DSO permission hook and console scripts, `eval_queries.json` shape | Node |
-| `MISHELL_ONLINE=1` | every pinned `sha` of an external source exists upstream | `git`, network |
+| `MISHELL_ONLINE=1` | every pinned `sha` of an external source exists in its repository | `git`, network |
 | `MISHELL_CLAUDE=1` | the Claude Code bundles install and expose exactly the hosted skills and agents (isolated config, no login, no model) | `claude`, network |
 | `MISHELL_OPENCODE=1` | the plugin of this checkout loads every hosted skill, no name twice, and the DSO instructions, agents and command (isolated config, no login, no model). `MISHELL_OPENCODE_SPEC` tests another plugin spec | `opencode`, network |
 | `MISHELL_DRIFT=1` | no original changed since it was taken ([`sources.json`](../sources.json)). A failure is a reminder to look, not a defect | `git`, network |

@@ -102,24 +102,29 @@ A new version reaches you after a change is merged in this repository.
 
 ### Claude Code
 
+`claude plugin update` on a bundle leaves its dependencies, which hold the skills, at their old
+version. Reinstall the bundle instead:
+
 ```bash
-claude plugin marketplace update mishell                       # fetch the new catalogue
-claude plugin update mishell-base@mishell --scope local        # same scope as at install
+claude plugin marketplace update mishell                            # fetch the new catalogue
+claude plugin uninstall mishell-base@mishell --scope local --prune  # same scope as at install
+claude plugin install mishell-base@mishell --scope local
 ```
 
-Restart Claude Code to apply. `claude plugin list` shows the version (commit) of each plugin and of
-its dependencies.
+Same two last commands for `mishell-more`. A plugin installed on its own is updated with
+`claude plugin update mishell-dso@mishell --scope local`. Restart Claude Code to apply;
+`claude plugin list` shows the version (commit) of each plugin.
 
-Some plugins of earlier catalogues no longer exist. If you installed one of them directly:
+Some plugins of earlier catalogues no longer exist. If one is still installed, uninstall it
+**first**: otherwise `--prune` skips the dependencies.
 
 | Removed plugin | Replaced by |
 |---|---|
+| `starter-dso-skills` | `mishell-dso` (installed by `mishell-more`) |
 | `mishell-audit`, `mishell-dat`, `mishell-skills` | `mishell-agent-skills` |
-| `starter-dso-skills` | `mishell-dso` |
 
 ```bash
-claude plugin uninstall starter-dso-skills@mishell
-claude plugin install mishell-dso@mishell
+claude plugin uninstall starter-dso-skills@mishell --scope local
 ```
 
 ### OpenCode

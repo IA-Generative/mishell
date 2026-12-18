@@ -169,14 +169,16 @@ export function setupOpenCode({ base, model } = {}) {
   return { env, cleanup: () => rmSync(configFile, { force: true }), dir }
 }
 
+// The plugin entry of `opencode.jsonc`, as users copy it.
+export const PUBLISHED_PLUGIN = '"mishell@git+https://github.com/IA-Generative/mishell.git", { "groups": ["base"] }'
+
 // The project config of a workspace: the very `opencode.jsonc` that users are told to copy.
 export function workspaceForOpenCode({ spec = ROOT.replace(/\/$/, ''), groups = ['base'] } = {}) {
   const ws = workspace('AGENTS.md')
-  const published = '"mishell@git+https://github.com/IA-Generative/mishell.git", { "groups": ["base"] }'
   const config = readFileSync(join(ROOT, 'opencode.jsonc'), 'utf8')
-  if (!config.includes(published)) throw new Error('opencode.jsonc: mishell plugin entry not found')
+  if (!config.includes(PUBLISHED_PLUGIN)) throw new Error('opencode.jsonc: mishell plugin entry not found')
   // Same file, with the plugin taken from this checkout instead of GitHub's main.
-  writeFileSync(join(ws.dir, 'opencode.jsonc'), config.replace(published, `${JSON.stringify(spec)}, ${JSON.stringify({ groups })}`))
+  writeFileSync(join(ws.dir, 'opencode.jsonc'), config.replace(PUBLISHED_PLUGIN, `${JSON.stringify(spec)}, ${JSON.stringify({ groups })}`))
   return ws
 }
 

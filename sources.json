@@ -113,6 +113,14 @@
       {
         "from": "docs/okf",
         "to": "docs/okf"
+      },
+      {
+        "from": "plugin/starter-kit.js",
+        "to": "plugin/mishell.js"
+      },
+      {
+        "from": ".claude-plugin/marketplace.json",
+        "to": ".claude-plugin/marketplace.json"
       }
     ]
   },

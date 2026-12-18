@@ -14,6 +14,7 @@ To install a bundle:
 - [Claude Code](https://claude.com/claude-code) or [OpenCode](https://opencode.ai) ≥ 1.18 (tested
   with 1.18.35);
 - `git`, and access to github.com;
+- for DSO with Claude Code: version ≥ 2.1.275;
 - for DSO with Claude Code: Node.js ≥ 20.11. Without it the permission hook does not run and the
   `cpin-*` agents have **no guardrail**.
 
@@ -140,7 +141,7 @@ State on 2026-12-18.
 - [ ] **Tighten the `cpin-*` agent permissions.** Allowed commands let an agent read secret files and,
   by writing a script that another agent runs, execute code without asking:
   [`starter-kit-opencode#57`](https://github.com/dnum-mi/starter-kit-opencode/issues/57).
-- [ ] **Settle the licences** of the copied sources ([`sources.json`](sources.json)) with their authors.
+- [ ] **Settle the licences** of the repositories the skills were taken from ([`sources.json`](sources.json)) with their authors.
 - [ ] **Merge the overlapping CI/CD skills**: `cicd-fabnum`, `fabnum-cicd-*` and `fabnum-cicd`.
 - [ ] **Decide on `skills/fabnum`**: host it here, or keep copying it from `transversal-doc`.
 - [ ] **Run the drift check regularly** (`MISHELL_DRIFT=1`, [docs/testing.md](docs/testing.md)).
