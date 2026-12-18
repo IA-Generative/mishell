@@ -1,15 +1,29 @@
 # Testing
 
-Everything runs locally with `node --test tests/*.test.mjs` (Node built-ins only, no dependency).
+Everything runs locally with `node --test tests/*.test.mjs` (Node built-ins only, no dependency), except the
+Helm rule checker and the DAT renderer tests below, which need `uv`.
 Without any variable, only the offline checks run. Each family below is switched on by a variable.
 
 | Variable | What it checks | Needs |
 |---|---|---|
-| *(none)* | structure, full shas, dependencies, `opencode.jsonc` sha consistency, `eval_queries.json` shape | Node |
-| `MISHELL_ONLINE=1` | every pinned `sha` exists upstream | `git`, network |
-| `MISHELL_CLAUDE=1` | the Claude Code bundles install and expose skills (isolated config, no login, no model) | `claude`, network |
-| `MISHELL_OPENCODE=1` | OpenCode loads the sources of `opencode.jsonc` (isolated config, no login, no model): skills found, no name loaded twice (read from OpenCode's logs: its listing keeps only the first), each plugin exposes some, every skill of each `skills.urls` index is loaded | `opencode`, network |
+| *(none)* | structure, skill names, bundle parity between agents, `sources.json`, the DSO permission hook and console scripts, no token across a redirect, the `signed-commit` git hook, `eval_queries.json` shape | Node, `git`, `bash`, `ssh-keygen` |
+| `MISHELL_ONLINE=1` | every pinned `sha` of an external source exists in its repository | `git`, network |
+| `MISHELL_CLAUDE=1` | the Claude Code bundles install and expose exactly the hosted skills and agents (isolated config, no login, no model) | `claude`, network |
+| `MISHELL_OPENCODE=1` | the plugin of this checkout loads every hosted skill, no name twice, and the DSO instructions, agents and command (isolated config, no login, no model). `MISHELL_OPENCODE_SPEC` tests another plugin spec | `opencode`, network |
+| `MISHELL_DRIFT=1` | no original changed since it was taken ([`sources.json`](../sources.json)). A failure is a reminder to look, not a defect | `git`, network |
 | `MISHELL_LLM=1` | the bundle is **used** when the user's intent calls for it (see below) | a model per agent |
+
+The Helm rule checker has its own tests (needs `uv`):
+
+```bash
+uv run --with pytest --with pyyaml pytest tests/dso/check-cpin-rules
+```
+
+So does the DAT renderer:
+
+```bash
+cd skills/dat/dat-word && uv run --with python-docx python tests/test_render_docx.py
+```
 
 ## Do the skills get used?
 
@@ -65,11 +79,12 @@ rejects queries that contain the name of a plugin of the bundle. Prefer:
   conceptual question).
 
 A query that is relevant but never triggers is not a bad query: it is a weak skill description, which
-belongs to the upstream repository. Report it there rather than keeping a test that always fails.
+is fixed in the skill (for `skills/fabnum`, in the repository it is copied from) rather than by
+keeping a test that always fails.
 
 ### Refreshing the queries
 
-After a `sha` bump that adds or removes skills, or when the results look too easy or too hard: draft
+After a change that adds or removes skills, or when the results look too easy or too hard: draft
 candidates, have a second model with a fresh context judge each one against the skills' descriptions
 (in scope or not, vocabulary copied or not), run the survivors with `MISHELL_QUERIES=<candidates.json>`,
 and keep a mix of easy queries (3/3 on both agents) and discriminating ones (1 or 2 out of 3). Nothing of
@@ -77,8 +92,8 @@ this process is versioned: only the resulting `tests/eval_queries.json`.
 
 ## Scope
 
-Only `mishell-base` is covered by the model tests, on both agents: it is the one bundle that exists as
-such on Claude Code and OpenCode (`mishell-more` contains sources with no OpenCode plugin, see
-[installation](installation.md#sources-without-an-opencode-plugin)). There is no CI yet: the model-free
+Only `mishell-base` is covered by the model tests, on both agents: it is the one bundle that is
+identical on Claude Code and OpenCode (`mishell-more` contains external sources with no OpenCode
+plugin, see [installation](installation.md#external-sources)). There is no CI yet: the model-free
 checks (`MISHELL_ONLINE`, `MISHELL_CLAUDE`, `MISHELL_OPENCODE`, `claude plugin validate .`) only need
 `node`, `git` and the two CLIs, and are the candidates for it.

@@ -1,0 +1,28 @@
+#!/bin/bash
+# Refuses a push that would send unsigned commits.
+# git gives one "local_ref local_sha remote_ref remote_sha" line per ref on stdin.
+
+zero='^0+$'
+
+while read -r local_ref local_sha remote_ref remote_sha || [ -n "$local_ref" ]; do
+  # Deleting a ref sends no commit.
+  [[ "$local_sha" =~ $zero ]] && continue
+
+  # Commits a remote already has (a merged or rebased main, a new fork) are not re-checked.
+  published=(--remotes)
+  [[ "$remote_sha" =~ $zero ]] || published+=("$remote_sha")
+
+  if ! commits=$(git rev-list "$local_sha" --not "${published[@]}"); then
+    echo "Error: cannot list the commits pushed to $remote_ref (fetch first?)."
+    exit 1
+  fi
+
+  for commit in $commits; do
+    if ! git verify-commit "$commit" > /dev/null 2>&1; then
+      echo "Error: Commit $commit is not signed."
+      exit 1
+    fi
+  done
+done
+
+echo "All commits are signed."

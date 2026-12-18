@@ -1,0 +1,151 @@
+[
+  {
+    "repo": "IA-Generative/agent-skills",
+    "ref": "main",
+    "sha": "7abc420bccb2a410f69ae3c43aa17151b8af6a93",
+    "licence": "none detected",
+    "paths": [
+      {
+        "from": "skills/audit",
+        "to": "skills/audit"
+      },
+      {
+        "from": "skills/dat",
+        "to": "skills/dat"
+      },
+      {
+        "from": "skills/mirai",
+        "to": "skills/mirai"
+      }
+    ]
+  },
+  {
+    "repo": "dnum-mi/fabnum-cicd",
+    "ref": "feat/skills-catalog",
+    "sha": "a8a75a378a3e6ef70a51081bc6d4c07da229ac69",
+    "licence": "none detected",
+    "paths": [
+      {
+        "from": "skills",
+        "to": "skills/cicd"
+      }
+    ]
+  },
+  {
+    "repo": "dnum-mi/fabnum-cicd",
+    "ref": "main",
+    "sha": "31c90a5b8dfce447925e7c9a930ac6ef81c939c3",
+    "licence": "none detected",
+    "paths": [
+      {
+        "from": "git-hooks",
+        "to": "skills/cicd/fabnum-cicd-git-hooks/git-hooks"
+      }
+    ]
+  },
+  {
+    "repo": "dnum-mi/transversal-doc",
+    "ref": "feat/agent-skills#31",
+    "sha": "4c2e2a75b20970fee64471f634e9dc7c9cb5e64d",
+    "licence": "none detected",
+    "copy": true,
+    "paths": [
+      {
+        "from": ".agents/skills",
+        "to": "skills/fabnum"
+      }
+    ]
+  },
+  {
+    "repo": "dnum-mi/starter-kit-opencode",
+    "ref": "main",
+    "sha": "d10ffaa9b78ded708ad9e5b3fd40bccc35afc344",
+    "licence": "none detected",
+    "paths": [
+      {
+        "from": ".agents/skills/dso/cicd-fabnum",
+        "to": "skills/dso/cicd-fabnum"
+      },
+      {
+        "from": ".agents/skills/dso/deploiement-cpin",
+        "to": "skills/dso/deploiement-cpin"
+      },
+      {
+        "from": ".agents/skills/dso/helm-chart-cpin",
+        "to": "skills/dso/helm-chart-cpin"
+      },
+      {
+        "from": "scripts/doctor.sh",
+        "to": "skills/dso/deploiement-cpin/scripts/doctor.sh"
+      },
+      {
+        "from": "scripts/cpin-console",
+        "to": "skills/dso/deploiement-cpin/scripts/cpin-console"
+      },
+      {
+        "from": "scripts/cpin-debug",
+        "to": "skills/dso/deploiement-cpin/scripts/cpin-debug"
+      },
+      {
+        "from": "AGENTS.md",
+        "to": "dso/socle.md"
+      },
+      {
+        "from": ".agents/skills/dso/instructions.md",
+        "to": "dso/instructions.md"
+      },
+      {
+        "from": "opencode/agents/dso",
+        "to": "dso/opencode/agents"
+      },
+      {
+        "from": "opencode/commands/dso",
+        "to": "dso/opencode/commands"
+      },
+      {
+        "from": "claude/permissions.mjs",
+        "to": "dso/claude/permissions.mjs"
+      },
+      {
+        "from": "claude/shell.mjs",
+        "to": "dso/claude/shell.mjs"
+      },
+      {
+        "from": "scripts/claude-plugin.mjs",
+        "to": "dso/generate-claude.mjs"
+      },
+      {
+        "from": "tests/check-cpin-rules",
+        "to": "tests/dso/check-cpin-rules"
+      },
+      {
+        "from": "tests/claude/permissions.test.mjs",
+        "to": "tests/dso-permissions.test.mjs"
+      },
+      {
+        "from": "docs/okf",
+        "to": "docs/okf"
+      },
+      {
+        "from": "plugin/starter-kit.js",
+        "to": "plugin/mishell.js"
+      },
+      {
+        "from": ".claude-plugin/marketplace.json",
+        "to": ".claude-plugin/marketplace.json"
+      }
+    ]
+  },
+  {
+    "repo": "dnum-mi/starter-kit-opencode",
+    "ref": "main",
+    "sha": "a585f8b41c1c661b2d6be19b3efb0ad3e41d5f56",
+    "licence": "none detected",
+    "paths": [
+      {
+        "from": "docs/runbook-deploiement-cpin.md",
+        "to": "docs/runbook-deploiement-cpin.md"
+      }
+    ]
+  }
+]
