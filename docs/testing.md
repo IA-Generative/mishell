@@ -6,7 +6,7 @@ Without any variable, only the offline checks run. Each family below is switched
 
 | Variable | What it checks | Needs |
 |---|---|---|
-| *(none)* | structure, skill names, bundle parity between agents, `sources.json`, the DSO permission hook and console scripts, `eval_queries.json` shape | Node |
+| *(none)* | structure, skill names, bundle parity between agents, `sources.json`, the DSO permission hook and console scripts, no token across a redirect, the `signed-commit` git hook, `eval_queries.json` shape | Node, `git`, `bash`, `ssh-keygen` |
 | `MISHELL_ONLINE=1` | every pinned `sha` of an external source exists in its repository | `git`, network |
 | `MISHELL_CLAUDE=1` | the Claude Code bundles install and expose exactly the hosted skills and agents (isolated config, no login, no model) | `claude`, network |
 | `MISHELL_OPENCODE=1` | the plugin of this checkout loads every hosted skill, no name twice, and the DSO instructions, agents and command (isolated config, no login, no model). `MISHELL_OPENCODE_SPEC` tests another plugin spec | `opencode`, network |
@@ -17,6 +17,12 @@ The Helm rule checker has its own tests (needs `uv`):
 
 ```bash
 uv run --with pytest --with pyyaml pytest tests/dso/check-cpin-rules
+```
+
+So does the DAT renderer:
+
+```bash
+cd skills/dat/dat-word && uv run --with python-docx python tests/test_render_docx.py
 ```
 
 ## Do the skills get used?

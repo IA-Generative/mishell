@@ -1,25 +1,32 @@
 #!/bin/bash
+# Refuses a push that would send unsigned commits.
+# git gives the remote name as $1 and one "local_ref local_sha remote_ref remote_sha" line per ref on stdin.
 
-# Function to check if a commit is signed
-is_commit_signed() {
-  local commit_hash=$1
-  git verify-commit "$commit_hash" > /dev/null 2>&1
-  return $?
-}
+remote="$1"
+zero='^0+$'
 
-# Read the remote name and URL from the input
-read local_ref local_sha remote_ref remote_sha
+while read -r local_ref local_sha remote_ref remote_sha || [ -n "$local_ref" ]; do
+  # Deleting a ref sends no commit.
+  [[ "$local_sha" =~ $zero ]] && continue
 
-# Get the range of commits to check
-commit_range=$(git rev-list "$local_sha".."$remote_sha")
+  if [[ "$remote_sha" =~ $zero ]]; then
+    # New ref: the commits this remote does not have yet.
+    range=("$local_sha" --not "--remotes=$remote")
+  else
+    range=("$remote_sha..$local_sha")
+  fi
 
-# Check each commit in the range
-for commit in $commit_range; do
-  if ! is_commit_signed "$commit"; then
-    echo "Error: Commit $commit is not signed."
+  if ! commits=$(git rev-list "${range[@]}"); then
+    echo "Error: cannot list the commits pushed to $remote_ref (fetch first?)."
     exit 1
   fi
+
+  for commit in $commits; do
+    if ! git verify-commit "$commit" > /dev/null 2>&1; then
+      echo "Error: Commit $commit is not signed."
+      exit 1
+    fi
+  done
 done
 
 echo "All commits are signed."
-exit 0

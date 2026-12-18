@@ -32,7 +32,12 @@ function readInstanceFile() {
 // Instance courante : URL de chaque service (undefined si inconnue) et source du fichier.
 export function currentInstance({ env = process.env, file = readInstanceFile() } = {}) {
   const urls = {}
-  for (const key of URL_KEYS) urls[key] = (env[key] ?? file?.[key])?.replace(/\/$/, '')
+  for (const key of URL_KEYS) {
+    const url = (env[key] ?? file?.[key])?.replace(/\/$/, '')
+    // Une URL qui n'est pas https n'est jamais utilisée : un jeton y partirait en clair.
+    if (url && !/^https:\/\/[^/\s]+/.test(url)) console.error(`${key} ignorée : URL https:// attendue`)
+    else urls[key] = url
+  }
   return { urls, source: file ? INSTANCE_FILE : 'aucun fichier' }
 }
 

@@ -3,7 +3,7 @@
 
 Usage : helm template <release> <chart> -f values.yaml -f values-cpin.yaml -f values-<env>.yaml \\
           | uv run --with pyyaml scripts/check-cpin-rules.py \\
-              [--quota-cpu 200m] [--quota-memory 205Mi] [--app-port 3000] [--require-ingress]
+              [--quota-cpu 200m] [--quota-memory 205Mi] [--app-port 3000] [--app-container api] [--require-ingress]
               [--expected-image harbor.example.com/projet/app]
 Code de sortie 1 s'il reste des ERREURS ; les AVERTISSEMENTS n'échouent pas.
 En plus des règles Kyverno, contrôle les pièges vécus au déploiement : image placeholder, ports
@@ -107,7 +107,7 @@ def check_container(name, container, long_lived, app_port, expected_image):
     return errors, []
 
 
-def check_pod(doc, app_port, expected_image):
+def check_pod(doc, app_port, expected_image, app_container=None):
     name = f"{doc['kind']}/{doc['metadata']['name']}"
     labels, spec = pod_spec(doc)
     errors, warnings = check_labels(name, labels)
@@ -115,10 +115,14 @@ def check_pod(doc, app_port, expected_image):
         if key in spec.get("securityContext", {}):
             warnings.append(f"{name}: {key} figé au niveau du pod (SCC OpenShift)")
     for container in spec.get("containers", []):
-        found, warned = check_container(f"{name}/{container['name']}", container, doc["kind"] in LONG_LIVED, app_port, expected_image)
+        # --app-port et --expected-image décrivent l'application, pas un Redis ou un sidecar à côté.
+        is_app = app_container in (None, container["name"])
+        found, warned = check_container(f"{name}/{container['name']}", container, doc["kind"] in LONG_LIVED,
+                                        app_port if is_app else None, expected_image if is_app else None)
         errors, warnings = errors + found, warnings + warned
     for container in spec.get("initContainers", []):
-        found, warned = check_container(f"{name}/{container['name']}", container, False, None, expected_image)
+        found, warned = check_container(f"{name}/{container['name']}", container, False, None,
+                                        expected_image if app_container is None else None)
         errors, warnings = errors + found, warnings + warned
     errors += [f"{name}: volume hostPath interdit" for volume in spec.get("volumes", []) if "hostPath" in volume]
     return errors, warnings
@@ -159,10 +163,38 @@ def check_ingress(doc, ports):
     return errors
 
 
+def container_limits(container):
+    limits = container.get("resources", {}).get("limits", {})
+    return parse_cpu(limits.get("cpu", 0)), parse_memory(limits.get("memory", 0))
+
+
 def pod_limits(doc):
+    """Limits effectives d'un pod, comme Kubernetes les compte : les init containers s'exécutent un par un avant
+    les conteneurs, sauf les sidecars (restartPolicy Always) qui restent et s'ajoutent à tout ce qui suit."""
     _, spec = pod_spec(doc)
-    limits = [c.get("resources", {}).get("limits", {}) for c in spec.get("containers", [])]
-    return sum(parse_cpu(lim.get("cpu", 0)) for lim in limits), sum(parse_memory(lim.get("memory", 0)) for lim in limits)
+    sidecars, peak = [0.0, 0.0], [0.0, 0.0]
+    for container in spec.get("initContainers", []):
+        values = container_limits(container)
+        if container.get("restartPolicy") == "Always":
+            sidecars = [total + value for total, value in zip(sidecars, values)]
+            peak = [max(pair) for pair in zip(peak, sidecars)]
+        else:
+            peak = [max(high, total + value) for high, total, value in zip(peak, sidecars, values)]
+    running = list(sidecars)
+    for container in spec.get("containers", []):
+        running = [total + value for total, value in zip(running, container_limits(container))]
+    return tuple(max(pair) for pair in zip(running, peak))
+
+
+def pod_count(doc):
+    """Pods simultanés d'un workload."""
+    if doc["kind"] in ("Deployment", "StatefulSet"):
+        return doc["spec"].get("replicas", 1)
+    if doc["kind"] not in ("Job", "CronJob"):
+        return 1
+    job = doc["spec"]["jobTemplate"]["spec"] if doc["kind"] == "CronJob" else doc["spec"]
+    parallelism = job.get("parallelism", 1)
+    return min(parallelism, job.get("completions", parallelism))
 
 
 def rolling_count(value, replicas, round_up):
@@ -188,7 +220,7 @@ def limits_totals(docs):
     for doc in docs:
         if doc["kind"] not in WORKLOADS:
             continue
-        replicas = doc["spec"].get("replicas", 1) if doc["kind"] in ("Deployment", "StatefulSet") else 1
+        replicas = pod_count(doc)
         extra = surge_pods(doc, replicas)
         for index, value in enumerate(pod_limits(doc)):
             steady[index] += value * replicas
@@ -215,6 +247,7 @@ def parse_args():
     parser.add_argument("--quota-cpu", type=parse_cpu, help="quota CPU de l'environnement (ex. 200m, 1)")
     parser.add_argument("--quota-memory", type=parse_memory, help="quota mémoire, unité explicite (ex. 205Mi, 0.2Gi)")
     parser.add_argument("--app-port", type=int, help="port réellement écouté par l'application (EXPOSE du Dockerfile)")
+    parser.add_argument("--app-container", help="nom du conteneur de l'application, seul visé par --app-port et --expected-image")
     parser.add_argument("--require-ingress", action="store_true", help="erreur si aucun Ingress/Route n'est rendu")
     parser.add_argument("--expected-image", help="chemin complet attendu <registry>/<project>/<repo> (sans tag), ex. harbor.<instance>/monprojet/mon-app")
     return parser.parse_args()
@@ -228,7 +261,7 @@ def main():
     resolved = []
     for doc in docs:
         if doc["kind"] in WORKLOADS:
-            found, warned = check_pod(doc, args.app_port, args.expected_image)
+            found, warned = check_pod(doc, args.app_port, args.expected_image, args.app_container)
             errors, warnings = errors + found, warnings + warned
             spec = pod_spec(doc)[1]
             resolved += [c["image"] for c in spec.get("containers", [])]
@@ -237,9 +270,15 @@ def main():
             errors += check_ingress(doc, ports)
         errors += check_other(doc)
     kinds = {doc["kind"] for doc in docs}
-    if "Deployment" in kinds and not kinds & EXPOSURES:
+    if not kinds & EXPOSURES:
         message = "aucun Ingress/Route rendu : l'application n'est pas exposée (ingress.enabled ?)"
-        (errors if args.require_ingress else warnings).append(message)
+        if args.require_ingress:
+            errors.append(message)
+        elif "Deployment" in kinds:
+            warnings.append(message)
+    containers = {c["name"] for doc in docs if doc["kind"] in WORKLOADS for c in pod_spec(doc)[1].get("containers", [])}
+    if args.app_container and args.app_container not in containers:
+        errors.append(f"--app-container '{args.app_container}' : aucun conteneur de ce nom (rendus : {sorted(containers)})")
     quotas = (("cpu", args.quota_cpu, "{:.3f}".format), ("memory", args.quota_memory, lambda v: f"{v / MEBI:.0f}Mi"))
     found, warned = check_quota(docs, quotas)
     for image in sorted(set(resolved)):

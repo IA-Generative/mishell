@@ -89,6 +89,7 @@ async function api(method, path, { body, query, token } = {}) {
   for (const [k, v] of Object.entries(query ?? {})) url.searchParams.set(k, v)
   const response = await fetch(url, {
     method,
+    redirect: 'manual', // a redirect would carry the token to another origin
     headers: { 'content-type': 'application/json', ...(token ? { 'x-dso-token': token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   }).catch((error) => {

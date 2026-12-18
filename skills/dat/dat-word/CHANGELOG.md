@@ -2,6 +2,12 @@
 
 Versions notables de la logique de rendu `.docx`. Versionnement `vMAJEUR.MINEUR`.
 
+## [v1.4] — 2026-12-18
+
+### Corrigé
+- Une barre échappée (`\|`) dans une cellule de tableau Markdown reste dans la cellule au lieu de créer
+  une colonne (corps du document et table « Suivi des mises à jour »).
+
 ## [v1.3] — 2026-06-28
 
 ### Ajouté

@@ -343,6 +343,7 @@ seul passe `check-cpin-rules.py`.
          --quota-cpu <quota> --quota-memory <quota avec unité> --app-port <port> --require-ingress \
          --expected-image <registry>/<projet-harbor>/<repo>
    ```
+   Avec d'autres conteneurs dans le rendu (Redis, sidecar), ajouter `--app-container <nom>`.
    `--expected-image` = le chemin complet **sans tag** issu du `PROJECT_PATH` réel de la console (nom du
    projet Harbor). Il peut différer du nom du dépôt ou de l'app (ex. projet `icebreakerdemo`, dépôt
    `ice-breaker-demo`) : tout écart fait échouer le check plutôt qu'un `ImagePullBackOff` 401 au déploiement.

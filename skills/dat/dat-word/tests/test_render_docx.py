@@ -76,5 +76,13 @@ sample = ('Objet : test ; "oui" d\'accord ; 30 000 agents à 55 % '
 once = f(sample)
 check("idempotence", once == f(once))
 
+# ── Tableaux Markdown ─────────────────────────────────────────────────────────
+from render_docx import _split_table_row as row  # noqa: E402
+
+check("ligne de tableau simple", row("| a | b |") == ["a", "b"])
+check("barre échappée dans une cellule", row(r"| a \| b | c |") == ["a | b", "c"])
+check("barre échappée en fin de ligne", row(r"| a | b \|") == ["a", "b |"])
+check("cellule vide conservée", row("|| a |") == ["", "a"])
+
 print(f"\n{_passed} passés, {_failed} échoués")
 sys.exit(1 if _failed else 0)

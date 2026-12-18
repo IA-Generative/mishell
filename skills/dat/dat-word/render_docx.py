@@ -331,7 +331,7 @@ def _meta_version_rows(md):
             continue
         if set(st) <= set("|-: "):  # ligne de séparation |---|---|
             continue
-        data.append([c.strip() for c in st.strip("|").split("|")])
+        data.append(_split_table_row(st))
     if data and data[0] and data[0][0].lower().startswith("version"):
         data = data[1:]  # retire l'en-tête (déjà présent dans la table du modèle)
     return data
@@ -731,8 +731,11 @@ def _add_table(doc, rows):
 # ── Parsing Markdown → corps Word ─────────────────────────────────────────────
 
 def _split_table_row(line):
-    cells = [c.strip() for c in line.strip().strip("|").split("|")]
-    return cells
+    """Cellules d'une ligne de tableau Markdown ; `\\|` est une barre littérale, pas une colonne."""
+    text = line.strip().removeprefix("|")
+    if text.endswith("|") and not text.endswith("\\|"):
+        text = text[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", text)]
 
 
 def render_markdown(doc, md, opts=None) -> None:

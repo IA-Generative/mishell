@@ -31,6 +31,15 @@ test('choix : URL https d\'une console, ou refus', () => {
     assert.ok(instanceFileContent(bad).error, String(bad))
 })
 
+test('une URL non https est ignorée, qu\'elle vienne de l\'environnement ou du fichier', t => {
+  const warnings = t.mock.method(console, 'error', () => {})
+  const file = { CONSOLE_URL: 'http://console.exemple.fr', ARGOCD_URL: 'https://argocd.exemple.fr' }
+  const { urls } = currentInstance({ env: { ARGOCD_URL: 'http://argocd.exemple.fr' }, file })
+  assert.equal(urls.CONSOLE_URL, undefined)
+  assert.equal(urls.ARGOCD_URL, undefined)
+  assert.equal(warnings.mock.callCount(), 2)
+})
+
 test('une valeur vide dans le fichier laisse l\'URL absente', () => {
   const file = parseEnv('CONSOLE_URL=\nARGOCD_URL=\n')
   assert.equal(currentInstance({ env: {}, file }).urls.ARGOCD_URL, undefined)

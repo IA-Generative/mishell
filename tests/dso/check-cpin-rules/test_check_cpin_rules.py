@@ -66,3 +66,46 @@ def test_surge_over_quota_warns():
     code, out = run(mutate(no_unavailable), *QUOTA)
     assert code == 0, out
     assert "pendant le rolling update" in out
+
+
+def pod(kind_docs):
+    return kind_docs["Deployment"]["spec"]["template"]["spec"]
+
+
+def sized(name, memory, **extra):
+    limits = {"cpu": "10m", "memory": memory}
+    return {"name": name, "image": "docker.io/library/redis:7.4", "ports": [{"containerPort": 6379}],
+            "resources": {"limits": limits, "requests": limits}, **extra}
+
+
+def test_app_container_limits_port_and_image_to_the_application():
+    docs = mutate(lambda d: pod(d)["containers"].append(sized("cache", "32Mi")))
+    app = pod({doc["kind"]: doc for doc in BASE})["containers"][0]
+    code, out = run(docs, "--app-port", "3000", "--app-container", app["name"])
+    assert "erreur(s)" in out and "cache: containerPort" not in out
+    code, out = run(docs, "--app-port", "3000")
+    assert code == 1 and "cache: containerPort" in out
+
+
+def test_app_container_that_does_not_exist_is_an_error():
+    code, out = run(BASE, "--app-container", "absent")
+    assert code == 1 and "aucun conteneur de ce nom" in out
+
+
+def test_init_container_counts_in_the_quota():
+    docs = mutate(lambda d: pod(d).update(initContainers=[sized("migrate", "4Gi")]))
+    code, out = run(docs, "--quota-memory", "2Gi")
+    assert code == 1 and "limits.memory 4096Mi > quota" in out
+
+
+def test_job_parallelism_counts_in_the_quota():
+    job = {"apiVersion": "batch/v1", "kind": "Job", "metadata": {"name": "batch"},
+           "spec": {"parallelism": 4, "template": {"metadata": {"labels": {"app": "a", "env": "dev", "tier": "back"}},
+                                                  "spec": {"containers": [sized("batch", "128Mi")]}}}}
+    code, out = run([job], "--quota-memory", "256Mi")
+    assert code == 1 and "limits.memory 512Mi > quota" in out
+
+
+def test_require_ingress_without_a_deployment():
+    code, out = run([], "--require-ingress")
+    assert code == 1 and "aucun Ingress/Route" in out
